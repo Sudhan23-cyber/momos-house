@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}My Cart — Momo's House{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span>🥟</span><span>Momo's House</span></div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-link">🏠 Menu</a>
+      <a href="{{ url_for('view_cart') }}" class="nav-link active">🛒 Cart</a>
+      <a href="{{ url_for('my_orders') }}" class="nav-link">📦 My Orders</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <span class="user-avatar">{{ session.username[0].upper() }}</span>
+        <span>{{ session.username }}</span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="nav-link logout">⏻ Logout</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Your Cart 🛒</h1>
+        <p>Review your items before checkout</p>
+      </div>
+    </header>
+
+    {% if cart_items %}
+    <div class="cart-container">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>
+                <span class="veg-dot-sm {{ 'veg' if item.is_veg else 'nonveg' }}"></span>
+                {{ item.name }}
+              </td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.price|int }}</td>
+              <td>₹{{ item.subtotal|int }}</td>
+              <td>
+                <a href="{{ url_for('remove_from_cart', cart_id=item.id) }}" class="btn-remove" onclick="return confirm('Remove?')">✕</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cart-summary">
+        <div class="summary-card">
+          <h3>Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span>₹{{ total|int }}</span></div>
+          <div class="summary-row"><span>Delivery</span><span class="text-green">FREE</span></div>
+          <div class="summary-row total-row"><span>Total</span><span>₹{{ total|int }}</span></div>
+          <form method="POST" action="{{ url_for('place_order') }}">
+            <button type="submit" class="btn-primary w-full" style="margin-top:16px;">Place Order 🎉</button>
+          </form>
+          <a href="{{ url_for('dashboard') }}" class="btn-secondary w-full" style="margin-top:8px;display:block;text-align:center;">← Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Browse our delicious momo menu and add some items!</p>
+      <a href="{{ url_for('dashboard') }}" class="btn-primary">Browse Menu →</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Momo's House{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span>🥟</span><span>Momo's House</span></div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-link">🏠 Menu</a>
+      <a href="{{ url_for('view_cart') }}" class="nav-link">🛒 Cart</a>
+      <a href="{{ url_for('my_orders') }}" class="nav-link active">📦 My Orders</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <span class="user-avatar">{{ session.username[0].upper() }}</span>
+        <span>{{ session.username }}</span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="nav-link logout">⏻ Logout</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>My Orders 📦</h1>
+        <p>Track all your momo orders</p>
+      </div>
+    </header>
+
+    {% if order_details %}
+      {% for od in order_details %}
+      <div class="order-card-full">
+        <div class="order-card-header">
+          <div>
+            <span class="order-id-label">Order #{{ od.order.id }}</span>
+            <span class="status-badge status-{{ od.order.status }}">{{ od.order.status }}</span>
+          </div>
+          <div class="order-meta">
+            <span>₹{{ od.order.total_amount|int }}</span>
+            <span>{{ od.order.created_at[:10] }}</span>
+          </div>
+        </div>
+        <div class="order-items-list">
+          {% for item in od.items %}
+          <div class="order-item-row">
+            <span>🥟 {{ item.name }}</span>
+            <span>× {{ item.quantity }}</span>
+            <span>₹{{ (item.price * item.quantity)|int }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>No orders yet</h3>
+      <p>Place your first order and it will appear here!</p>
+      <a href="{{ url_for('dashboard') }}" class="btn-primary">Order Now →</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

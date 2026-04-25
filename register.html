@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Register — Momo's House{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-bg">
+  <div class="auth-left">
+    <div class="brand-hero">
+      <span class="brand-emoji">🥟</span>
+      <h1 class="brand-name">Momo's<br>House</h1>
+      <p class="brand-tagline">Join thousands of momo lovers. Create your account today.</p>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p class="auth-sub">Start your momo journey today</p>
+
+      <form method="POST">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Pick a username" required minlength="3" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary w-full">Create Account →</button>
+      </form>
+
+      <p class="auth-link">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

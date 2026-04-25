@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — Momo's House{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<div class="app-layout">
+
+  <!-- ADMIN SIDEBAR -->
+  <aside class="sidebar sidebar-admin">
+    <div class="sidebar-brand">
+      <span>🥟</span>
+      <span>Admin Panel</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#overview" class="nav-link active">📊 Overview</a>
+      <a href="#users" class="nav-link">👥 Users</a>
+      <a href="#orders" class="nav-link">📦 Orders</a>
+      <a href="#charts" class="nav-link">📈 Analytics</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <span class="user-avatar" style="background:#e74c3c;">A</span>
+        <span>{{ session.username }}</span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="nav-link logout">⏻ Logout</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- HEADER -->
+    <header class="page-header" id="overview">
+      <div>
+        <h1>Admin Dashboard 🛠️</h1>
+        <p>System overview and management</p>
+      </div>
+      <span class="admin-badge">Admin</span>
+    </header>
+
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+      <div class="stat-card stat-card-accent">
+        <div class="stat-icon">👥</div>
+        <div class="stat-body">
+          <span class="stat-label">Total Users</span>
+          <span class="stat-value">{{ total_users }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-card-accent">
+        <div class="stat-icon">📦</div>
+        <div class="stat-body">
+          <span class="stat-label">Total Orders</span>
+          <span class="stat-value">{{ total_orders }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-card-accent">
+        <div class="stat-icon">💰</div>
+        <div class="stat-body">
+          <span class="stat-label">Revenue</span>
+          <span class="stat-value">₹{{ "%.0f"|format(total_revenue) }}</span>
+        </div>
+      </div>
+      <div class="stat-card stat-card-accent">
+        <div class="stat-icon">🥟</div>
+        <div class="stat-body">
+          <span class="stat-label">Menu Items</span>
+          <span class="stat-value">{{ total_items }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <section id="charts">
+      <h2 class="section-title">📈 Analytics</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Sales by Category</h3>
+          <canvas id="categoryChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Daily Revenue (Last 7 Days)</h3>
+          <canvas id="revenueChart" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Order Status Breakdown</h3>
+          <canvas id="statusChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- USERS TABLE -->
+    <section id="users">
+      <h2 class="section-title">👥 All Users</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for user in all_users %}
+            <tr>
+              <td>{{ user.id }}</td>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+              </td>
+              <td>{{ user.created_at[:10] }}</td>
+              <td class="action-btns">
+                {% if user.role != 'admin' %}
+                <a href="{{ url_for('toggle_user', user_id=user.id) }}" class="btn-sm btn-blue">Promote</a>
+                <a href="{{ url_for('delete_user', user_id=user.id) }}" class="btn-sm btn-red" onclick="return confirm('Delete user?')">Delete</a>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORDERS TABLE -->
+    <section id="orders">
+      <h2 class="section-title">📦 Recent Orders</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order #</th><th>User</th><th>Amount</th><th>Status</th><th>Date</th><th>Update</th></tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td>{{ order.username }}</td>
+              <td>₹{{ order.total_amount|int }}</td>
+              <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+              <td>{{ order.created_at[:10] }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('update_order_status') }}" style="display:flex;gap:6px;">
+                  <input type="hidden" name="order_id" value="{{ order.id }}">
+                  <select name="status" class="select-sm">
+                    <option value="pending" {{ 'selected' if order.status=='pending' }}>Pending</option>
+                    <option value="confirmed" {{ 'selected' if order.status=='confirmed' }}>Confirmed</option>
+                    <option value="preparing" {{ 'selected' if order.status=='preparing' }}>Preparing</option>
+                    <option value="delivered" {{ 'selected' if order.status=='delivered' }}>Delivered</option>
+                    <option value="cancelled" {{ 'selected' if order.status=='cancelled' }}>Cancelled</option>
+                  </select>
+                  <button type="submit" class="btn-sm btn-blue">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const catData = {{ category_sales | tojson }};
+const dailyData = {{ daily_orders | tojson }};
+const statusData = {{ status_data | tojson }};
+
+const chartDefaults = {
+  color: '#c9d1d9',
+  plugins: { legend: { labels: { color: '#c9d1d9', font: { family: 'DM Sans' } } } }
+};
+
+// Category chart
+new Chart(document.getElementById('categoryChart'), {
+  type: 'bar',
+  data: {
+    labels: catData.map(d => d.category || 'Unknown'),
+    datasets: [{
+      label: 'Units Sold',
+      data: catData.map(d => d.total_qty),
+      backgroundColor: ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db'],
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#c9d1d9' } } },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } }
+    }
+  }
+});
+
+// Revenue chart
+new Chart(document.getElementById('revenueChart'), {
+  type: 'line',
+  data: {
+    labels: dailyData.map(d => d.day),
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: dailyData.map(d => d.rev || 0),
+      borderColor: '#e74c3c',
+      backgroundColor: 'rgba(231,76,60,0.15)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#e74c3c',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#c9d1d9' } } },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' } }
+    }
+  }
+});
+
+// Status doughnut
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: statusData.map(d => d.status),
+    datasets: [{
+      data: statusData.map(d => d.cnt),
+      backgroundColor: ['#f39c12','#2ecc71','#3498db','#e74c3c','#9b59b6'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#c9d1d9', padding: 16 } }
+    }
+  }
+});
+</script>
+{% endblock %}

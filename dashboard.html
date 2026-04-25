@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Momo's House{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span>🥟</span>
+      <span>Momo's House</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-link active">🏠 Menu</a>
+      <a href="{{ url_for('view_cart') }}" class="nav-link">🛒 Cart
+        {% if cart_count > 0 %}<span class="badge">{{ cart_count }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('my_orders') }}" class="nav-link">📦 My Orders</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <span class="user-avatar">{{ session.username[0].upper() }}</span>
+        <span>{{ session.username }}</span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="nav-link logout">⏻ Logout</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Good day, {{ session.username }}! 👋</h1>
+        <p>What momos shall we make for you today?</p>
+      </div>
+      <a href="{{ url_for('view_cart') }}" class="btn-cart">
+        🛒 Cart <span class="badge-inline">{{ cart_count }}</span>
+      </a>
+    </header>
+
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-body">
+          <span class="stat-label">Total Spent</span>
+          <span class="stat-value">₹{{ "%.0f"|format(total_spent) }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-body">
+          <span class="stat-label">Orders</span>
+          <span class="stat-value">{{ my_orders|length }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🛒</div>
+        <div class="stat-body">
+          <span class="stat-label">In Cart</span>
+          <span class="stat-value">{{ cart_count }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-body">
+          <span class="stat-label">Reviews</span>
+          <span class="stat-value">{{ reviews|length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU SECTIONS -->
+    {% set cat_icons = {'steamed':'🫕','fried':'🍟','tandoori':'🔥','gravy':'🥘','fusion':'✨'} %}
+    {% for cat, items in categories.items() %}
+    <section class="menu-section">
+      <h2 class="section-title">{{ cat_icons.get(cat,'🥟') }} {{ cat.title() }} Momos</h2>
+      <div class="menu-grid">
+        {% for item in items %}
+        <div class="menu-card">
+          <div class="menu-card-top">
+            <span class="veg-dot {{ 'veg' if item.is_veg else 'nonveg' }}"></span>
+            <span class="item-category-tag">{{ item.category }}</span>
+          </div>
+          <div class="item-emoji">🥟</div>
+          <h3 class="item-name">{{ item.name }}</h3>
+          <p class="item-desc">{{ item.description }}</p>
+          <div class="item-footer">
+            <span class="item-price">₹{{ item.price|int }}</span>
+            <form method="POST" action="{{ url_for('add_to_cart') }}" style="display:flex;gap:6px;align-items:center;">
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <input type="number" name="quantity" value="1" min="1" max="10" class="qty-input">
+              <button type="submit" class="btn-add">Add +</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <!-- RECENT ORDERS -->
+    {% if my_orders %}
+    <section class="orders-section">
+      <h2 class="section-title">📦 Recent Orders</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order #</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for order in my_orders %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td>₹{{ "%.0f"|format(order.total_amount) }}</td>
+              <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+              <td>{{ order.created_at[:10] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ADD REVIEW -->
+    <section class="review-section">
+      <h2 class="section-title">⭐ Leave a Review</h2>
+      <form method="POST" action="{{ url_for('add_review') }}" class="review-form">
+        <div class="review-row">
+          <select name="menu_item_id" class="select-input">
+            <option value="">General review</option>
+            {% for cat, items in categories.items() %}
+              {% for item in items %}
+                <option value="{{ item.id }}">{{ item.name }}</option>
+              {% endfor %}
+            {% endfor %}
+          </select>
+          <select name="rating" class="select-input" required>
+            <option value="">Rating</option>
+            <option value="5">⭐⭐⭐⭐⭐ 5</option>
+            <option value="4">⭐⭐⭐⭐ 4</option>
+            <option value="3">⭐⭐⭐ 3</option>
+            <option value="2">⭐⭐ 2</option>
+            <option value="1">⭐ 1</option>
+          </select>
+          <input type="text" name="comment" placeholder="Your thoughts..." class="text-input">
+          <button type="submit" class="btn-primary">Submit</button>
+        </div>
+      </form>
+
+      {% if reviews %}
+      <div class="reviews-list">
+        {% for r in reviews %}
+        <div class="review-card">
+          <div class="review-header">
+            <span class="review-item">{{ r.item_name or 'General' }}</span>
+            <span class="review-stars">{{ '⭐' * r.rating }}</span>
+            <a href="{{ url_for('delete_review', review_id=r.id) }}" class="btn-delete-review" onclick="return confirm('Delete?')">✕</a>
+          </div>
+          <p class="review-comment">{{ r.comment or '—' }}</p>
+          <span class="review-date">{{ r.created_at[:10] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+  </main>
+</div>
+{% endblock %}
